@@ -317,7 +317,7 @@ export class MenuView {
       ["19th Century", "Edgar Allan Poe"],
       ["17th Century", "Matsuo Basho"],
     ];
-    const colWidth = 220;
+    const colWidth = Math.min(220, width / 2);
     const tableX = (width - colWidth * 2) / 2;
     rows.forEach(([era, author], i) => {
       const header = i === 0;
@@ -328,6 +328,7 @@ export class MenuView {
           x: tableX,
           y,
           width: colWidth,
+          align: "center",
           text: era,
           fontSize: theme.size(18),
           fontStyle: header ? "bold" : "normal",
@@ -340,6 +341,7 @@ export class MenuView {
           x: tableX + colWidth,
           y,
           width: colWidth,
+          align: "center",
           text: author,
           fontSize: theme.size(18),
           fontStyle: header ? "bold" : "normal",

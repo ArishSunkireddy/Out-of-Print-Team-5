@@ -214,10 +214,10 @@ describe("MenuController", () => {
   });
 
   describe("leaving the menu for a game", () => {
-    it("sends Minigames to the iambic pentameter game", () => {
+    it("sends Minigame to the iambic pentameter game", () => {
       setup();
       click("Play");
-      click("Minigames");
+      click("Minigame");
       expect(fakeLocation.href).toBe(destinations.iambic);
     });
 
@@ -274,10 +274,10 @@ describe("MenuController", () => {
       expect(fakeLocation.href).toBe(destinations.poe);
     });
 
-    it("never plays the intro for Minigames, and doesn't use it up", () => {
+    it("never plays the intro for Minigame, and doesn't use it up", () => {
       setup();
       click("Play");
-      click("Minigames");
+      click("Minigame");
       expect(renderCards).not.toHaveBeenCalled();
       expect(fakeLocation.href).toBe(destinations.iambic);
 

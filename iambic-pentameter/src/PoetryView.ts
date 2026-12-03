@@ -185,17 +185,8 @@ export class PoetryView {
     );
     this.y = 12;
     this.text("THE POET’S TRAIL", 23, paper, true);
-    this.text("Literary Expedition · Side Quest     ◆     CHAPTER IV · THE VERSE ROAD", 15, paper);
     if (info.screen !== "intro")
       this.action("‹ Return to Introduction", () => this.returnToIntro());
-    const step = info.screen === "intro" ? 1 : info.screen === "game" ? 2 : 3;
-    this.text(
-      ["LEARN", "BUILD", "REFLECT"]
-        .map((name, i) => (i + 1 === step ? "◆ " : "") + name)
-        .join("     ·     "),
-      15,
-      gold,
-    );
     const top = this.y;
     const card = this.box(margin, top, this.width - margin * 2, 1, paper, gold);
     this.y += 22;
@@ -227,7 +218,6 @@ export class PoetryView {
       }),
     );
     this.y += 24;
-    this.text("THE POET’S TRAIL · FIELD EDITION 1847", 14, gold);
     const mountains = new Konva.Line({
       points: [
         0,
@@ -267,7 +257,6 @@ export class PoetryView {
     this.text(total + "-ROUND SIDE QUEST", 15, forest);
     this.text("Poetry Builder", 46, ink, true);
     this.text("Iambic Pentameter", 25);
-    this.text("◆", 17, gold);
     this.text("Listen for the heartbeat of a poem.", 24, forest, true);
     this.text(
       "An iamb is a pair of syllables: one soft, then one strong. Poets call this an unstressed–stressed pattern.",
@@ -277,7 +266,6 @@ export class PoetryView {
     );
     this.text("TAP THE BEAT", 15, forest);
     this.text("da-DUM · da-DUM · da-DUM · da-DUM · da-DUM", 21, forest, true);
-    this.text("YOUR QUEST", 15, forest);
     this.text(
       "Build " +
         total +
@@ -288,9 +276,8 @@ export class PoetryView {
 
   private board(info: PoetryRoundInfo) {
     const { challenge, roundIndex, slots, score, totalRounds } = info;
-    this.text("ROUND " + (roundIndex + 1) + " · " + challenge.trailName.toUpperCase(), 15, forest);
-    this.text("Build the line", 36, ink, true);
-    this.text("Place one two-syllable phrase in each space.");
+    this.text(challenge.trailName, 36, ink, true);
+    this.text("Build a meaningful line by placing one two-syllable phrase in each space.");
     this.text(
       "ROUND " + (roundIndex + 1) + "/" + totalRounds + "     ·     SCORE " + score,
       18,
@@ -398,7 +385,6 @@ export class PoetryView {
     const correct = result === "success";
     this.text("ROUND " + (roundIndex + 1) + "/" + totalRounds + " · SCORE " + score, 16, forest);
     this.text(correct ? "✓" : "?", 40, forest);
-    this.text(correct ? "THE PATH IS CLEAR" : "A TWIST IN THE ROAD", 16, forest);
     this.text(correct ? "A line well measured!" : "Nearly there, poet.", 34, ink, true);
     if (correct) {
       this.text(
@@ -433,7 +419,6 @@ export class PoetryView {
       this.text(
         "This order does not match a reviewed arrangement. Keep related phrases together, then try again or continue.",
       );
-      this.text("Try this clue", 22, ink, true);
       this.text("Hint: " + challenge.hint);
       this.action("Try Again", () => this.input({ type: "retry" }));
     }

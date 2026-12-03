@@ -29,17 +29,17 @@ describe("MenuModel", () => {
     describe("play screen", () => {
         const model = new MenuModel();
 
-        it("offers Basho, Poe, Shakespeare, Minigames, then Back", () => {
+        it("offers Basho, Poe, Shakespeare, Minigame, then Back", () => {
             expect(labels(model.items.play)).toEqual([
                 "Matsuo Basho",
                 "Edgar Allan Poe",
                 "Shakespeare",
-                "Minigames",
+                "Minigame",
                 "Back",
             ]);
         });
 
-        it("sends Minigames to the iambic pentameter game", () => {
+        it("sends Minigame to the iambic pentameter game", () => {
             expect(model.items.play[3].href).toBe(destinations.iambic);
         });
 

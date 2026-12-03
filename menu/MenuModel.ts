@@ -44,7 +44,7 @@ export class MenuModel {
       { label: "Matsuo Basho", href: destinations.basho },
       { label: "Edgar Allan Poe", href: destinations.poe },
       { label: "Shakespeare", href: destinations.shakespeare },
-      { label: "Minigames", href: destinations.iambic },
+      { label: "Minigame", href: destinations.iambic },
       { label: "Back", screen: "main" },
     ],
     journal: [{ label: "Back", screen: "main" }], // pages are drawn by the journal view
