@@ -1,3 +1,4 @@
+import { showReturnConfirmation } from "../../menu/returnToMenu";
 import Konva from "konva";
 import type { PhraseTile } from "./data/poemChallenges";
 import type { GameAction } from "./game/state";
@@ -172,30 +173,10 @@ export class PoetryView {
         listening: false,
       }),
     );
-    this.layer.add(
-      new Konva.Path({
-        x: this.width / 2 - 155,
-        y: 9,
-        scaleX: 0.85,
-        scaleY: 0.85,
-        data: "M34.5 4.8c-9 2-17.2 8.9-20.1 18.4l-2.8 9.1 7.4-5.8c7.7-6 13.5-13.1 15.5-21.7ZM7.5 37c5.8-9.1 12.6-17.1 21-24",
-        stroke: gold,
-        listening: false,
-      }),
-    );
     this.y = 12;
-    this.text("THE POET’S TRAIL", 23, paper, true);
-    this.text("Literary Expedition · Side Quest     ◆     CHAPTER IV · THE VERSE ROAD", 15, paper);
     if (info.screen !== "intro")
-      this.action("‹ Return to Introduction", () => this.returnToIntro());
-    const step = info.screen === "intro" ? 1 : info.screen === "game" ? 2 : 3;
-    this.text(
-      ["LEARN", "BUILD", "REFLECT"]
-        .map((name, i) => (i + 1 === step ? "◆ " : "") + name)
-        .join("     ·     "),
-      15,
-      gold,
-    );
+      this.returnToIntroAction("‹ Return to Introduction");
+    if (info.screen === "feedback") this.y += 12;
     const top = this.y;
     const card = this.box(margin, top, this.width - margin * 2, 1, paper, gold);
     this.y += 22;
@@ -227,7 +208,6 @@ export class PoetryView {
       }),
     );
     this.y += 24;
-    this.text("THE POET’S TRAIL · FIELD EDITION 1847", 14, gold);
     const mountains = new Konva.Line({
       points: [
         0,
@@ -258,16 +238,21 @@ export class PoetryView {
     if (previous && previous.screen !== info.screen) window.scrollTo(0, 0);
   }
 
-  private returnToIntro() {
-    if (window.confirm("Return to the introduction? Your current progress will be reset."))
-      this.input({ type: "return" });
+  private returnToIntroAction(label: string) {
+    this.action(label, () => {
+      showReturnConfirmation(this.controls.get(label)!, {
+        title: "Return to Introduction?",
+        description: "Returning to the introduction will reset your current progress and score.",
+        confirmLabel: "Return to Introduction",
+        onConfirm: () => this.input({ type: "return" }),
+      });
+    });
   }
 
   private intro(total: number) {
     this.text(total + "-ROUND SIDE QUEST", 15, forest);
     this.text("Poetry Builder", 46, ink, true);
     this.text("Iambic Pentameter", 25);
-    this.text("◆", 17, gold);
     this.text("Listen for the heartbeat of a poem.", 24, forest, true);
     this.text(
       "An iamb is a pair of syllables: one soft, then one strong. Poets call this an unstressed–stressed pattern.",
@@ -277,7 +262,6 @@ export class PoetryView {
     );
     this.text("TAP THE BEAT", 15, forest);
     this.text("da-DUM · da-DUM · da-DUM · da-DUM · da-DUM", 21, forest, true);
-    this.text("YOUR QUEST", 15, forest);
     this.text(
       "Build " +
         total +
@@ -288,9 +272,8 @@ export class PoetryView {
 
   private board(info: PoetryRoundInfo) {
     const { challenge, roundIndex, slots, score, totalRounds } = info;
-    this.text("ROUND " + (roundIndex + 1) + " · " + challenge.trailName.toUpperCase(), 15, forest);
-    this.text("Build the line", 36, ink, true);
-    this.text("Place one two-syllable phrase in each space.");
+    this.text(challenge.trailName, 36, ink, true);
+    this.text("Build a meaningful line by placing one two-syllable phrase in each space.");
     this.text(
       "ROUND " + (roundIndex + 1) + "/" + totalRounds + "     ·     SCORE " + score,
       18,
@@ -396,14 +379,18 @@ export class PoetryView {
   private feedback(info: PoetryRoundInfo) {
     const { result, challenge, slots, roundIndex, totalRounds, score } = info;
     const correct = result === "success";
+    this.y += 10;
     this.text("ROUND " + (roundIndex + 1) + "/" + totalRounds + " · SCORE " + score, 16, forest);
+    this.y += 8;
     this.text(correct ? "✓" : "?", 40, forest);
-    this.text(correct ? "THE PATH IS CLEAR" : "A TWIST IN THE ROAD", 16, forest);
+    this.y += 8;
     this.text(correct ? "A line well measured!" : "Nearly there, poet.", 34, ink, true);
+    this.y += 16;
     if (correct) {
       this.text(
         "Your line matches one of the reviewed meaningful arrangements of these five iambic phrases.",
       );
+      this.y += 16;
       const feet = slots.map((id) => challenge.feet[challenge.correctAnswer.indexOf(id!)]);
       const footWidth = (this.width - 2 * margin - 24) / feet.length;
       feet.forEach((foot, index) => {
@@ -424,7 +411,7 @@ export class PoetryView {
       const line = document.createElement("p");
       line.textContent = feet.map((f) => f.unstressed + " " + f.stressed).join(" · ");
       this.access.append(line);
-      this.y += 56;
+      this.y += 68;
       this.text("Why it works", 22, ink, true);
       this.text(
         "Lowercase syllables are unstressed; bold capitals are stressed. Read each foot as da-DUM, five times.",
@@ -433,23 +420,46 @@ export class PoetryView {
       this.text(
         "This order does not match a reviewed arrangement. Keep related phrases together, then try again or continue.",
       );
-      this.text("Try this clue", 22, ink, true);
-      this.text("Hint: " + challenge.hint);
+      this.y += 22;
+      this.hint(challenge.hint);
+      this.y += 20;
       this.action("Try Again", () => this.input({ type: "retry" }));
     }
+    this.y += 12;
     this.action(roundIndex + 1 === totalRounds ? "View Final Results" : "Next Round", () =>
       this.input({ type: "next" }),
     );
+    this.y += 12;
+  }
+
+  private hint(message: string) {
+    const style = {
+      y: this.y,
+      fontFamily: "Georgia, serif",
+      fontSize: 20,
+      lineHeight: 1.18,
+      fill: ink,
+      listening: false,
+    };
+    const label = new Konva.Text({ ...style, text: "Hint: ", fontStyle: "bold" });
+    const body = new Konva.Text({ ...style, text: message });
+    const available = this.width - margin * 4;
+    body.width(Math.min(body.width(), available - label.width()));
+    label.x((this.width - label.width() - body.width()) / 2);
+    body.x(label.x() + label.width());
+    this.layer.add(label, body);
+    this.y += body.height() + 8;
+
+    const caption = document.createElement("p");
+    const prefix = document.createElement("strong");
+    prefix.textContent = "Hint:";
+    caption.append(prefix, " " + message);
+    this.access.append(caption);
   }
 
   private final({ score, totalRounds, strongFinish }: PoetryRoundInfo) {
     this.text("SIDE QUEST COMPLETE", 16, forest);
-    this.text(
-      strongFinish ? "Master of the measured line" : "The poet’s trail continues",
-      34,
-      ink,
-      true,
-    );
+    if (strongFinish) this.text("Master of the measured line", 34, ink, true);
     this.text(
       "You completed all " +
         totalRounds +
@@ -473,7 +483,7 @@ export class PoetryView {
         : "Read verse aloud and tap out five da-DUM pairs. Each attempt makes the meter easier to hear.",
     );
     this.action(this.finishLabel, () => this.input({ type: "finish" }));
-    this.action("Return to Introduction", () => this.returnToIntro());
+    this.returnToIntroAction("Return to Introduction");
   }
 
   destroy() {
