@@ -9,6 +9,9 @@ import {
 
 const { colors } = theme;
 
+// Hand-drawn frog for the journey panel (Basho's old-pond haiku). Vite bundles it and returns its URL
+const FROG_ART = new URL("./images/basho-frog.svg", import.meta.url).href;
+
 const FOOTER_QUOTE = "“Every day is a journey, and the journey itself is home.”  — Matsuo Basho";
 const PANEL_QUOTE = "“A good poem is one in which the form of the verse and the joining of its parts seem light as a shallow river.”";
 
@@ -196,7 +199,9 @@ export class BashoView {
         cy += title.height() + 16;
 
         const pictureHeight = Math.round(Math.min(inner * 0.62, height * 0.26));
-        addImagePlaceholder(group, x + pad, cy, inner, pictureHeight, { caption: "Matsuo Basho" });
+        addImagePlaceholder(group, x + pad, cy, inner, pictureHeight, {
+            caption: "Matsuo Basho", src: FROG_ART, fit: "contain", backdrop: colors.body,
+        });
         cy += pictureHeight + 18;
 
         // Honor: one heart per life
