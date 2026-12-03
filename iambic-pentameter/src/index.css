@@ -1,5 +1,7 @@
 body {
   margin: 0;
+  background: #172820;
+  color: #f2dfb7;
 }
 #container {
   position: relative;
