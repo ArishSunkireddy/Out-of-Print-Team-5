@@ -1,4 +1,6 @@
 import { showReturnConfirmation } from "../../menu/returnToMenu";
+import { addDivider, addPanel, addText } from "../../menu/konvaUi";
+import { theme } from "../../menu/theme";
 import Konva from "konva";
 import type { PhraseTile } from "./data/poemChallenges";
 import type { GameAction } from "./game/state";
@@ -6,10 +8,7 @@ import { shuffleTiles } from "./game/tiles";
 import type { PoetryRoundInfo } from "./PoetryModel";
 
 type Input = GameAction | { type: "finish" };
-const ink = "#382b1e",
-  forest = "#294b3b",
-  gold = "#bf9954",
-  paper = "#f3e5c7";
+const { colors, fonts } = theme;
 const margin = 30;
 
 export class PoetryView {
@@ -50,14 +49,14 @@ export class PoetryView {
       height,
       fill,
       stroke,
-      cornerRadius: 6,
+      cornerRadius: theme.radius.panel,
       listening: false,
     });
     this.layer.add(rect);
     return rect;
   }
 
-  private text(value: string, size = 20, color = ink, bold = false) {
+  private text(value: string, size = 20, color: string = colors.body, bold = false) {
     const node = new Konva.Text({
       x: margin * 2,
       y: this.y,
@@ -67,7 +66,7 @@ export class PoetryView {
       lineHeight: 1.18,
       fontSize: size,
       fill: color,
-      fontFamily: "Georgia, serif",
+      fontFamily: bold && size >= 32 ? fonts.heading : fonts.body,
       fontStyle: bold ? "bold" : "normal",
       listening: false,
     });
@@ -91,9 +90,9 @@ export class PoetryView {
     const frame = new Konva.Rect({
       width: w,
       height: h,
-      cornerRadius: 6,
-      fill: options.pale ? "#ead8af" : forest,
-      stroke: gold,
+      cornerRadius: theme.radius.button,
+      fill: options.pale ? colors.panel : colors.accent,
+      stroke: colors.highlight,
       strokeWidth: 1.5,
     });
     group.add(
@@ -104,8 +103,8 @@ export class PoetryView {
         padding: 3,
         text: label,
         fontSize: 17,
-        fontFamily: "Georgia, serif",
-        fill: options.pale ? ink : paper,
+        fontFamily: fonts.body,
+        fill: colors.text,
         align: "center",
         verticalAlign: "middle",
       }),
@@ -128,9 +127,11 @@ export class PoetryView {
     if (!native.disabled) {
       group.on("click tap", act);
       group.on("mouseenter", () => {
+        frame.fill(options.pale ? colors.border : colors.accentHover);
         this.stage.container().style.cursor = "pointer";
       });
       group.on("mouseleave", () => {
+        frame.fill(options.pale ? colors.panel : colors.accent);
         this.stage.container().style.cursor = "";
       });
     }
@@ -138,9 +139,9 @@ export class PoetryView {
   }
 
   private action(label: string, act: () => void, disabled = false) {
-    const w = Math.min(280, this.width - 4 * margin);
-    this.button(label, (this.width - w) / 2, this.y, w, 40, act, { disabled });
-    this.y += 48;
+    const w = Math.min(theme.button.size.width, this.width - 4 * margin);
+    this.button(label, (this.width - w) / 2, this.y, w, theme.button.size.height, act, { disabled });
+    this.y += theme.button.spacing;
   }
 
   render(info: PoetryRoundInfo, finishLabel: string): void {
@@ -163,22 +164,24 @@ export class PoetryView {
     this.width = Math.max(520, pixels);
     const scale = pixels / this.width;
     this.stage.scale({ x: scale, y: scale });
-    this.layer.add(
-      new Konva.Circle({
-        x: this.width * 0.92,
-        y: 150,
-        radius: 110,
-        stroke: gold,
-        opacity: 0.2,
-        listening: false,
-      }),
-    );
     this.y = 12;
     if (info.screen !== "intro")
       this.returnToIntroAction("‹ Return to Introduction");
     if (info.screen === "feedback") this.y += 12;
+    if (info.screen === "game" || info.screen === "feedback") {
+      const round = "ROUND " + (info.roundIndex + 1) + "/" + info.totalRounds;
+      const score = "SCORE " + info.score;
+      const style = { x: margin, y: this.y, width: this.width - 2 * margin, size: 14, color: colors.highlight, bold: true };
+      const label = addText(this.layer, round, style);
+      addText(this.layer, score, { ...style, align: "right" });
+      this.y += label.height() + 4;
+      const caption = document.createElement("p");
+      caption.textContent = round + " · " + score;
+      this.access.append(caption);
+    }
     const top = this.y;
-    const card = this.box(margin, top, this.width - margin * 2, 1, paper, gold);
+    const backing = new Konva.Group();
+    this.layer.add(backing);
     this.y += 22;
     switch (info.screen) {
       case "intro":
@@ -194,43 +197,9 @@ export class PoetryView {
         this.final(info);
         break;
     }
-    card.height(this.y - top + 10);
-    card.shadowColor("#0b1711").shadowBlur(12).shadowOffsetY(3).shadowOpacity(0.45);
-    this.layer.add(
-      new Konva.Path({
-        x: margin + 6,
-        y: top + 6,
-        data: "M7 77C17 54 33 33 77 7M9 57c15-1 25 5 30 17M28 36c13 0 21 5 27 15M50 20c8 2 13 7 15 15",
-        scaleX: 0.65,
-        scaleY: 0.65,
-        stroke: gold,
-        listening: false,
-      }),
-    );
-    this.y += 24;
-    const mountains = new Konva.Line({
-      points: [
-        0,
-        this.y - 105,
-        this.width * 0.17,
-        this.y - 265,
-        this.width * 0.5,
-        this.y - 45,
-        this.width * 0.86,
-        this.y - 290,
-        this.width,
-        this.y - 165,
-        this.width,
-        this.y,
-        0,
-        this.y,
-      ],
-      closed: true,
-      fill: "#11251c",
-      listening: false,
-    });
-    this.layer.add(mountains);
-    mountains.moveToBottom();
+    addPanel(backing, margin, top, this.width - margin * 2, this.y - top + 18);
+    addDivider(backing, this.width / 2, this.y + 3, 48);
+    this.y += 32;
     this.stage.size({ width: pixels, height: Math.ceil(this.y * scale) });
     this.layer.draw();
     if (focused)
@@ -250,18 +219,18 @@ export class PoetryView {
   }
 
   private intro(total: number) {
-    this.text(total + "-ROUND SIDE QUEST", 15, forest);
-    this.text("Poetry Builder", 46, ink, true);
+    this.text(total + "-ROUND SIDE QUEST", 15, colors.highlight);
+    this.text("Poetry Builder", 46, colors.body, true);
     this.text("Iambic Pentameter", 25);
-    this.text("Listen for the heartbeat of a poem.", 24, forest, true);
+    this.text("Listen for the heartbeat of a poem.", 24, colors.highlight, true);
     this.text(
       "An iamb is a pair of syllables: one soft, then one strong. Poets call this an unstressed–stressed pattern.",
     );
     this.text(
       "Iambic pentameter places five of these pairs in one line—ten syllables marching in a steady rhythm.",
     );
-    this.text("TAP THE BEAT", 15, forest);
-    this.text("da-DUM · da-DUM · da-DUM · da-DUM · da-DUM", 21, forest, true);
+    this.text("TAP THE BEAT", 15, colors.highlight);
+    this.text("da-DUM · da-DUM · da-DUM · da-DUM · da-DUM", 21, colors.highlight, true);
     this.text(
       "Build " +
         total +
@@ -271,17 +240,11 @@ export class PoetryView {
   }
 
   private board(info: PoetryRoundInfo) {
-    const { challenge, roundIndex, slots, score, totalRounds } = info;
-    this.text(challenge.trailName, 36, ink, true);
+    const { challenge, slots } = info;
+    this.text(challenge.trailName, 36, colors.body, true);
     this.text("Build a meaningful line by placing one two-syllable phrase in each space.");
-    this.text(
-      "ROUND " + (roundIndex + 1) + "/" + totalRounds + "     ·     SCORE " + score,
-      18,
-      forest,
-      true,
-    );
-    this.text("RHYTHM GUIDE     ·     soft → strong", 15, forest);
-    this.text(challenge.feet.map(() => "da-DUM").join("   ·   "), 20, forest, true);
+    this.text("RHYTHM GUIDE     ·     soft → strong", 15, colors.highlight);
+    this.text(challenge.feet.map(() => "da-DUM").join("   ·   "), 20, colors.highlight, true);
     const left = margin + 12,
       gap = 6,
       h = 56;
@@ -295,14 +258,14 @@ export class PoetryView {
       bankTop - 3,
       this.width - 2 * left + 8,
       1,
-      "#efdfbc",
-      gold,
+      colors.background,
+      colors.highlight,
     );
-    this.text("PHRASE TILES", 16, forest, true);
+    this.text("PHRASE TILES", 16, colors.highlight, true);
     this.text("Drag tiles into the line or back here; click a tile for an alternative.", 17);
     const bankY = this.y;
     bankFrame.height(bankY + h - bankTop + 8);
-    const targets = slots.map((_, i) => this.box(xAt(i), slotY, width, h, "#e4ce9f", gold));
+    const targets = slots.map((_, i) => this.box(xAt(i), slotY, width, h, colors.panel, colors.highlight));
     const targetAt = (point: { x: number; y: number }) =>
       point.y >= slotY && point.y <= slotY + h
         ? slots.findIndex((_, i) => point.x >= xAt(i) && point.x <= xAt(i) + width)
@@ -377,14 +340,12 @@ export class PoetryView {
   }
 
   private feedback(info: PoetryRoundInfo) {
-    const { result, challenge, slots, roundIndex, totalRounds, score } = info;
+    const { result, challenge, slots, roundIndex, totalRounds } = info;
     const correct = result === "success";
     this.y += 10;
-    this.text("ROUND " + (roundIndex + 1) + "/" + totalRounds + " · SCORE " + score, 16, forest);
+    this.text(correct ? "✓" : "?", 40, colors.highlight);
     this.y += 8;
-    this.text(correct ? "✓" : "?", 40, forest);
-    this.y += 8;
-    this.text(correct ? "A line well measured!" : "Nearly there, poet.", 34, ink, true);
+    this.text(correct ? "A line well measured!" : "Nearly there, poet.", 34, colors.body, true);
     this.y += 16;
     if (correct) {
       this.text(
@@ -399,8 +360,8 @@ export class PoetryView {
           width: footWidth,
           align: "center",
           fontSize: 20,
-          fontFamily: "Georgia, serif",
-          fill: forest,
+          fontFamily: fonts.body,
+          fill: colors.highlight,
           listening: false,
         };
         this.layer.add(
@@ -412,7 +373,7 @@ export class PoetryView {
       line.textContent = feet.map((f) => f.unstressed + " " + f.stressed).join(" · ");
       this.access.append(line);
       this.y += 68;
-      this.text("Why it works", 22, ink, true);
+      this.text("Why it works", 22, colors.body, true);
       this.text(
         "Lowercase syllables are unstressed; bold capitals are stressed. Read each foot as da-DUM, five times.",
       );
@@ -435,10 +396,10 @@ export class PoetryView {
   private hint(message: string) {
     const style = {
       y: this.y,
-      fontFamily: "Georgia, serif",
+      fontFamily: fonts.body,
       fontSize: 20,
       lineHeight: 1.18,
-      fill: ink,
+      fill: colors.body,
       listening: false,
     };
     const label = new Konva.Text({ ...style, text: "Hint: ", fontStyle: "bold" });
@@ -458,8 +419,8 @@ export class PoetryView {
   }
 
   private final({ score, totalRounds, strongFinish }: PoetryRoundInfo) {
-    this.text("SIDE QUEST COMPLETE", 16, forest);
-    if (strongFinish) this.text("Master of the measured line", 34, ink, true);
+    this.text("SIDE QUEST COMPLETE", 16, colors.highlight);
+    if (strongFinish) this.text("Master of the measured line", 34, colors.body, true);
     this.text(
       "You completed all " +
         totalRounds +
@@ -469,12 +430,12 @@ export class PoetryView {
         totalRounds +
         ".",
     );
-    this.text(score + " / " + totalRounds, 42, forest, true);
-    this.text("LINES BUILT CORRECTLY", 16, forest);
+    this.text(score + " / " + totalRounds, 42, colors.highlight, true);
+    this.text("LINES BUILT CORRECTLY", 16, colors.highlight);
     this.text(
       strongFinish ? "A steady poetic stride" : "Keep listening for the beat",
       24,
-      ink,
+      colors.body,
       true,
     );
     this.text(
