@@ -1,3 +1,4 @@
+import { isMenuConfirmationOpen } from "../menu/returnToMenu";
 import { BashoView } from "./BashoView";
 import { BashoModel } from "./BashoModel";
 import { BashoPoem, BashoScreen, BashoScreenID } from "./poems";
@@ -59,6 +60,8 @@ export class BashoController {
     }
 
     private handleTick(): void {
+        // Keep the interval phase, but do not charge time spent deciding whether to leave.
+        if (isMenuConfirmationOpen()) return;
         const expired = this.model.tick();
         this.view.updateTimer(this.model.getTimeLeft(), this.model.getTimeLimit());
         // Running out of time costs a life, just like a wrong choice

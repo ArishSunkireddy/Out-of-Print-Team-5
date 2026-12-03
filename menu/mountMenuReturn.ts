@@ -9,11 +9,12 @@ export function mountMenuReturn(): () => void {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = "Return to Main Menu";
-  button.addEventListener("click", returnToMenu);
+  const openConfirmation = () => returnToMenu(button);
+  button.addEventListener("click", openConfirmation);
   navigation.append(button);
   document.body.append(navigation);
   return () => {
-    button.removeEventListener("click", returnToMenu);
+    button.removeEventListener("click", openConfirmation);
     navigation.remove();
   };
 }

@@ -41,25 +41,34 @@ afterEach(() => {
   vi.unstubAllGlobals();
   document.body.replaceChildren();
 });
-function browser() {
-  const confirm = vi.fn<Window["confirm"]>().mockReturnValue(false);
-  vi.stubGlobal("confirm", confirm);
-  const navigate = vi.spyOn(window.location, "assign").mockImplementation(() => {});
-  return { confirm, navigate };
+function stay() {
+  const dialog = screen.getByRole("dialog", { name: "Return to Main Menu?" });
+  const button = screen.getByRole("button", { name: "Stay in Game" });
+  expect(button).toHaveFocus();
+  fireEvent.click(button);
+  expect(dialog).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Return to Main Menu" })).toHaveFocus();
 }
 function exit() { fireEvent.click(screen.getByRole("button", { name: "Return to Main Menu" })); }
 
 describe("native menu control in canvas applications", () => {
   it("preserves Poe attempts/score on Cancel and remains wired through real trivia progression", async () => {
-    const { confirm, navigate } = browser();
+    const navigate = vi.spyOn(window.location, "assign").mockImplementation(() => {});
     const { ready } = await import("../poe/main");
     await ready;
     const button = screen.getByRole("button", { name: "Return to Main Menu" });
     expect(document.getElementById("container")!.contains(button)).toBe(false);
     views.submitPoe!("wrong answer");
+    exit();
+    fireEvent.click(button);
+    const dialog = screen.getByRole("dialog");
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
     const guesses = views.poe.updateGuesses.mock.lastCall;
     const rounds = views.poe.updateRound.mock.calls.length;
     exit();
+    stay();
     expect(views.poe.updateGuesses.mock.lastCall).toBe(guesses);
     expect(views.poe.updateRound).toHaveBeenCalledTimes(rounds);
     expect(navigate).not.toHaveBeenCalled();
@@ -75,17 +84,18 @@ describe("native menu control in canvas applications", () => {
     views.chooseTrivia!(individualTrivia.poe[0].answer, 0);
     const timers = vi.getTimerCount();
     exit();
+    stay();
     expect(views.trivia.updateScore.mock.lastCall).toEqual([10]);
     expect(vi.getTimerCount()).toBe(timers);
     vi.advanceTimersByTime(1000);
     expect(views.trivia.updateQuestion.mock.lastCall?.slice(1)).toEqual([2, 20, 10]);
-    confirm.mockReturnValue(true);
     exit();
+    fireEvent.click(screen.getByRole("button", { name: "Return to Menu" }));
     expect(navigate).toHaveBeenCalledExactlyOnceWith(menuUrl);
   });
 
   it("does not reset Basho's countdown or interval phase and survives the transition to trivia", async () => {
-    const { confirm, navigate } = browser();
+    const navigate = vi.spyOn(window.location, "assign").mockImplementation(() => {});
     const { ready } = await import("../basho/main");
     await ready;
     const button = screen.getByRole("button", { name: "Return to Main Menu" });
@@ -96,6 +106,8 @@ describe("native menu control in canvas applications", () => {
     const state = views.basho.updateRound.mock.lastCall![0];
     const timerCount = vi.getTimerCount();
     exit();
+    vi.advanceTimersByTime(5000);
+    stay();
     expect(views.basho.updateRound.mock.lastCall![0]).toBe(state);
     expect(views.basho.updateTimer.mock.lastCall![0]).toBe(lastTime);
     expect(vi.getTimerCount()).toBe(timerCount);
@@ -115,9 +127,10 @@ describe("native menu control in canvas applications", () => {
     expect(views.trivia.updateQuestion).toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Return to Main Menu" })).toBe(button);
     exit();
+    stay();
     expect(navigate).not.toHaveBeenCalled();
-    confirm.mockReturnValue(true);
     exit();
+    fireEvent.click(screen.getByRole("button", { name: "Return to Menu" }));
     expect(navigate).toHaveBeenCalledExactlyOnceWith(menuUrl);
   });
 });
