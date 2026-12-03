@@ -1,3 +1,4 @@
+import { showReturnConfirmation } from "../../menu/returnToMenu";
 import Konva from "konva";
 import type { PhraseTile } from "./data/poemChallenges";
 import type { GameAction } from "./game/state";
@@ -174,7 +175,7 @@ export class PoetryView {
     );
     this.y = 12;
     if (info.screen !== "intro")
-      this.action("‹ Return to Introduction", () => this.returnToIntro());
+      this.returnToIntroAction("‹ Return to Introduction");
     if (info.screen === "feedback") this.y += 12;
     const top = this.y;
     const card = this.box(margin, top, this.width - margin * 2, 1, paper, gold);
@@ -237,9 +238,15 @@ export class PoetryView {
     if (previous && previous.screen !== info.screen) window.scrollTo(0, 0);
   }
 
-  private returnToIntro() {
-    if (window.confirm("Return to the introduction? Your current progress will be reset."))
-      this.input({ type: "return" });
+  private returnToIntroAction(label: string) {
+    this.action(label, () => {
+      showReturnConfirmation(this.controls.get(label)!, {
+        title: "Return to Introduction?",
+        description: "Returning to the introduction will reset your current progress and score.",
+        confirmLabel: "Return to Introduction",
+        onConfirm: () => this.input({ type: "return" }),
+      });
+    });
   }
 
   private intro(total: number) {
@@ -476,7 +483,7 @@ export class PoetryView {
         : "Read verse aloud and tap out five da-DUM pairs. Each attempt makes the meter easier to hear.",
     );
     this.action(this.finishLabel, () => this.input({ type: "finish" }));
-    this.action("Return to Introduction", () => this.returnToIntro());
+    this.returnToIntroAction("Return to Introduction");
   }
 
   destroy() {

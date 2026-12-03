@@ -5,6 +5,19 @@ export function isMenuConfirmationOpen(): boolean {
 }
 
 export function returnToMenu(opener: HTMLButtonElement): void {
+  showReturnConfirmation(opener, {
+    title: "Return to Main Menu?",
+    description:
+      "Your current game progress, including answers and scores, will be lost. Are you sure you want to leave?",
+    confirmLabel: "Return to Menu",
+    onConfirm: () => window.location.assign(menuUrl),
+  });
+}
+
+export function showReturnConfirmation(
+  opener: HTMLButtonElement,
+  options: { title: string; description: string; confirmLabel: string; onConfirm: () => void },
+): void {
   if (isMenuConfirmationOpen()) return;
 
   const dialog = document.createElement("dialog");
@@ -12,11 +25,11 @@ export function returnToMenu(opener: HTMLButtonElement): void {
   dialog.setAttribute("aria-labelledby", "menu-return-title");
   dialog.setAttribute("aria-describedby", "menu-return-description");
   dialog.innerHTML = `
-    <h2 id="menu-return-title">Return to Main Menu?</h2>
-    <p id="menu-return-description">Your current game progress, including answers and scores, will be lost. Are you sure you want to leave?</p>
+    <h2 id="menu-return-title"></h2>
+    <p id="menu-return-description"></p>
     <div class="menu-return-actions">
       <button type="button" autofocus>Stay in Game</button>
-      <button type="button">Return to Menu</button>
+      <button type="button"></button>
     </div>`;
 
   function dismiss() {
@@ -26,10 +39,13 @@ export function returnToMenu(opener: HTMLButtonElement): void {
   }
 
   const [stay, leave] = dialog.querySelectorAll("button");
+  dialog.querySelector("h2")!.textContent = options.title;
+  dialog.querySelector("p")!.textContent = options.description;
+  leave.textContent = options.confirmLabel;
   stay.onclick = dismiss;
   leave.onclick = () => {
     dismiss();
-    window.location.assign(menuUrl);
+    options.onConfirm();
   };
   dialog.oncancel = (event) => {
     event.preventDefault();
