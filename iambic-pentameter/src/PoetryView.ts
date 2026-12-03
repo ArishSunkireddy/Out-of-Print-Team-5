@@ -172,19 +172,7 @@ export class PoetryView {
         listening: false,
       }),
     );
-    this.layer.add(
-      new Konva.Path({
-        x: this.width / 2 - 155,
-        y: 9,
-        scaleX: 0.85,
-        scaleY: 0.85,
-        data: "M34.5 4.8c-9 2-17.2 8.9-20.1 18.4l-2.8 9.1 7.4-5.8c7.7-6 13.5-13.1 15.5-21.7ZM7.5 37c5.8-9.1 12.6-17.1 21-24",
-        stroke: gold,
-        listening: false,
-      }),
-    );
     this.y = 12;
-    this.text("THE POET’S TRAIL", 23, paper, true);
     if (info.screen !== "intro")
       this.action("‹ Return to Introduction", () => this.returnToIntro());
     if (info.screen === "feedback") this.y += 12;
@@ -464,12 +452,7 @@ export class PoetryView {
 
   private final({ score, totalRounds, strongFinish }: PoetryRoundInfo) {
     this.text("SIDE QUEST COMPLETE", 16, forest);
-    this.text(
-      strongFinish ? "Master of the measured line" : "The poet’s trail continues",
-      34,
-      ink,
-      true,
-    );
+    if (strongFinish) this.text("Master of the measured line", 34, ink, true);
     this.text(
       "You completed all " +
         totalRounds +
