@@ -6,7 +6,10 @@ export interface PoeRound {
     eyebrow: string;
     explanation: string;
     blurb?: string;          // Vague teaser shown beside the puzzle. Must not give the title away
-    image?: string;          // Optional picture for the frame beside the puzzle (a URL or imported file)
+    image?: string;          // Optional picture for the frame beside the puzzle (a URL or imported file).
+                             // Art lives in poe/images; new URL(..., import.meta.url) lets Vite bundle it
+    imageFit?: "cover" | "contain"; // contain (default) shows the whole drawing; cover fills the oval and crops
+    imageZoom?: number;      // Makes a contained drawing bigger or smaller (1 = default size)
 }
 
 export const poeRounds: PoeRound[] = [
@@ -14,6 +17,7 @@ export const poeRounds: PoeRound[] = [
         scramble: "HTE AVERN",
         answer: "the raven",
         displayAnswer: "The Raven",
+        image: new URL("./images/the-raven.svg", import.meta.url).href,
         eyebrow: "A mournful visitor",
         explanation:
             "First published in 1845, this dark poem follows a grieving man visited by a mysterious raven. Its repeated cry of “Nevermore” draws him deeper into sorrow, memory, and madness.",
@@ -24,6 +28,7 @@ export const poeRounds: PoeRound[] = [
         scramble: "ETH LELT–LAET HTERA",
         answer: "the tell tale heart",
         displayAnswer: "The Tell-Tale Heart",
+        image: new URL("./images/the-tell-tale-heart.svg", import.meta.url).href,
         eyebrow: "A sound beneath the floor",
         explanation:
             "Poe’s 1843 story is told by an unreliable narrator who insists on his sanity after committing murder. Haunted by what sounds like a beating heart, his guilt becomes impossible to silence.",
@@ -34,6 +39,7 @@ export const poeRounds: PoeRound[] = [
         scramble: "ETH KCALB TAC",
         answer: "the black cat",
         displayAnswer: "The Black Cat",
+        image: new URL("./images/the-black-cat.svg", import.meta.url).href,
         eyebrow: "A shadow with nine lives",
         explanation:
             "In this unsettling tale, cruelty, superstition, and guilt overtake the narrator. A black cat becomes both a witness to his crimes and a symbol of the conscience he cannot escape.",
@@ -44,6 +50,8 @@ export const poeRounds: PoeRound[] = [
         scramble: "BANNAEL EEL",
         answer: "annabel lee",
         displayAnswer: "Annabel Lee",
+        image: new URL("./images/annabel-lee.svg", import.meta.url).href,
+        imageFit: "cover",
         eyebrow: "A kingdom by the sea",
         explanation:
             "This lyrical poem remembers a love so powerful that even death cannot end it. Poe blends beauty and grief as the speaker mourns Annabel Lee beside the sounding sea.",
@@ -54,6 +62,8 @@ export const poeRounds: PoeRound[] = [
         scramble: "ETH QUMASE FO ETH DER HATDE",
         answer: "the masque of the red death",
         displayAnswer: "The Masque of the Red Death",
+        image: new URL("./images/masque-of-the-red-death.svg", import.meta.url).href,
+        imageZoom: 1.12,
         eyebrow: "No wall can keep it out",
         explanation:
             "Prince Prospero hides from a plague inside a lavish abbey, but death arrives at his masquerade anyway. The story warns that wealth and privilege cannot provide refuge from mortality.",

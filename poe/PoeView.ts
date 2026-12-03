@@ -215,6 +215,7 @@ export class PoeView {
         const { x, y, width, height } = this.pictureBox;
         addImagePlaceholder(this.pictureGroup, x, y, width, height, {
             shape: "oval", caption: `Round ${num} illustration`, src: round.image,
+            fit: round.imageFit ?? "contain", zoom: round.imageZoom, backdrop: colors.body,   // Ink drawings sit on aged paper
         });
 
         this.currentGuess = "";

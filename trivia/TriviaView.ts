@@ -2,7 +2,7 @@ import Konva from "konva";
 import { TriviaQuestion } from "./questions";
 import { theme } from "../menu/theme";
 import {
-    addBackground, fitToWindow, addButton, addDivider, addHeader, addImagePlaceholder, addKicker, addOption,
+    addBackground, fitToWindow, addButton, addDivider, addHeader, addKicker, addOption,
     addPanel, addSeal, addText, pageBox, type OptionRow,
 } from "../menu/konvaUi";
 
@@ -182,25 +182,29 @@ export class TriviaView {
         this.scoreText.x(right - this.scoreText.width());
     }
 
-    // Quill and a round picture frame in the bottom-right corner, above the Return to Main Menu button.
+    // A gilt quill in the bottom-right corner, above the Return to Main Menu button.
     // Only drawn when the window is wide enough to keep it clear of the question card
     private addCornerDecoration(group: Konva.Group): void {
         const width = this.size.width;
         const height = this.size.height;
         const cardRight = (width + Math.min(960, width - 80)) / 2;
         const { x1 } = pageBox(width);
-        const size = 112;
-        if (x1 - cardRight < size + 24) {
+        const scale = 1.1;
+        const quillWidth = 60 * scale;
+        const quillHeight = 110 * scale;
+        if (x1 - cardRight < quillWidth + 48) {
             return;
         }
-        const circleX = x1 - size;
-        const circleY = height - 80 - size;
-        addImagePlaceholder(group, circleX, circleY, size, size, { shape: "oval", label: "Image" });
+        const qx = x1 - quillWidth - 24;
+        const qy = height - 80 - quillHeight;
         group.add(new Konva.Path({
-            x: circleX - 40, y: circleY - 92, data: QUILL, fill: colors.highlight, opacity: 0.85, scaleX: 1.1, scaleY: 1.1, listening: false,
+            x: qx, y: qy, data: QUILL, fill: colors.highlight, opacity: 0.85, scaleX: scale, scaleY: scale, listening: false,
         }));
+        // A short ink stroke from the nib
+        const nibX = qx + 10 * scale;
+        const nibY = qy + 92 * scale;
         group.add(new Konva.Line({
-            points: [circleX - 28, circleY + 10, circleX - 10, circleY - 16], stroke: colors.highlight, strokeWidth: 2, lineCap: "round", opacity: 0.85,
+            points: [nibX, nibY, nibX + 18, nibY - 26], stroke: colors.highlight, strokeWidth: 2, lineCap: "round", opacity: 0.85,
         }));
     }
 }

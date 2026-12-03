@@ -366,6 +366,9 @@ export interface ImageOptions {
   label?: string;            // Small capitals under the icon
   caption?: string;          // Line under the label, e.g. the round or the person shown
   src?: string;              // When set, the image is loaded and replaces the placeholder
+  fit?: "cover" | "contain"; // cover (default) fills the frame and crops; contain shows the whole picture
+  backdrop?: string;         // Color painted behind the picture, e.g. parchment under dark line art
+  zoom?: number;             // Size multiplier for a contained picture (1 = fit with the default margin)
 }
 
 // Path of an ellipse that fills (0, 0, width, height), built from four curves
@@ -418,8 +421,12 @@ export function addImagePlaceholder(
   if (options.src) {
     const image = new window.Image();
     image.onload = () => {
-      // Cover the frame, cropping whichever side is too long
-      const scale = Math.max(width / image.width, height / image.height);
+      // cover: fill the frame, cropping whichever side is too long.
+      // contain: fit the whole picture inside, with room left so an oval doesn't clip its corners
+      const room = oval ? 0.8 : 0.9;
+      const scale = options.fit === "contain"
+        ? Math.min((width * room) / image.width, (height * room) / image.height) * (options.zoom ?? 1)
+        : Math.max(width / image.width, height / image.height);
       const clip = new Konva.Group({
         clipFunc: (ctx: Konva.Context) => {
           if (oval) {
@@ -430,6 +437,9 @@ export function addImagePlaceholder(
           }
         },
       });
+      if (options.backdrop) {
+        clip.add(new Konva.Rect({ width, height, fill: options.backdrop }));
+      }
       clip.add(new Konva.Image({
         image,
         x: (width - image.width * scale) / 2,

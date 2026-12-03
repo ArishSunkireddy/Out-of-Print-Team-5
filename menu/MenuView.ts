@@ -48,25 +48,25 @@ export class MenuView {
     const buttonsHeight = (items.length - 1) * theme.button.spacing + theme.button.size.height;
 
     if (!worksheet) {
-      this.addTitle(title, height * 0.15);
-      this.addButtons(items, onSelect, (width - buttonWidth) / 2, height * 0.32);
+        const titleBottom = this.addTitle(title, height * 0.15);
+        this.addButtons(items, onSelect, (width - buttonWidth) / 2, Math.max(height * 0.32, titleBottom + 24));
     } else if (width >= 1000) {
-      // Wide window: buttons on the left, worksheet beside them
-      this.addTitle(title, height * 0.08);
-      const gap = 40;
-      const panelWidth = Math.min(680, width - buttonWidth - gap - 120);
-      const left = (width - buttonWidth - gap - panelWidth) / 2;
-      const top = height * 0.2;
-      this.addButtons(items, onSelect, left, top);
-      this.addWorksheet(worksheet, left + buttonWidth + gap, top, panelWidth, height - top - 16);
+        // Wide window: buttons on the left, worksheet beside them
+        const titleBottom = this.addTitle(title, height * 0.08);
+        const gap = 40;
+        const panelWidth = Math.min(680, width - buttonWidth - gap - 120);
+        const left = (width - buttonWidth - gap - panelWidth) / 2;
+        const top = Math.max(height * 0.2, titleBottom + 24);
+        this.addButtons(items, onSelect, left, top);
+        this.addWorksheet(worksheet, left + buttonWidth + gap, top, panelWidth, height - top - 16);
     } else {
-      // Narrow window: worksheet under the buttons
-      this.addTitle(title, height * 0.05);
-      const top = height * 0.05 + theme.size(56);
-      this.addButtons(items, onSelect, (width - buttonWidth) / 2, top);
-      const panelTop = top + buttonsHeight + 24;
-      const panelWidth = Math.min(760, width - 40);
-      this.addWorksheet(
+        // Narrow window: worksheet under the buttons
+        const titleBottom = this.addTitle(title, height * 0.05);
+        const top = titleBottom + 20;
+        this.addButtons(items, onSelect, (width - buttonWidth) / 2, top);
+        const panelTop = top + buttonsHeight + 24;
+        const panelWidth = Math.min(760, width - 40);
+        this.addWorksheet(
         worksheet,
         (width - panelWidth) / 2,
         panelTop,
@@ -396,19 +396,20 @@ export class MenuView {
     );
   }
 
-  private addTitle(title: string, y: number): void {
-    const width = this.stage.width();
-    this.layer.add(
-      new Konva.Text({
-        x: width * 0.12,
-        y,
-        width: width * 0.76,
-        text: title,
-        ...theme.text.title,
-        align: "center",
-      }),
-    );
-  }
+    private addTitle(title: string, y: number): number {
+        const width = this.stage.width();
+        const text = new Konva.Text({
+            x: width * 0.12,
+            y,
+            width: width * 0.76,
+            text: title,
+            ...theme.text.title,
+            fontSize: theme.size(75),   // your size
+            align: "center",
+        });
+        this.layer.add(text);
+        return y + text.height();     // bottom of the title, even if it wraps to 2 lines
+    }
 
   // Same button as the games use. "Back" buttons are outlined so the way forward stands out
   private addButton(
