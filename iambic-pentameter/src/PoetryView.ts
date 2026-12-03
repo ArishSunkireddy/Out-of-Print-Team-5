@@ -1,5 +1,5 @@
 import { showReturnConfirmation } from "../../menu/returnToMenu";
-import { addDivider, addPanel } from "../../menu/konvaUi";
+import { addDivider, addPanel, addText } from "../../menu/konvaUi";
 import { theme } from "../../menu/theme";
 import Konva from "konva";
 import type { PhraseTile } from "./data/poemChallenges";
@@ -168,6 +168,17 @@ export class PoetryView {
     if (info.screen !== "intro")
       this.returnToIntroAction("‹ Return to Introduction");
     if (info.screen === "feedback") this.y += 12;
+    if (info.screen === "game" || info.screen === "feedback") {
+      const round = "ROUND " + (info.roundIndex + 1) + "/" + info.totalRounds;
+      const score = "SCORE " + info.score;
+      const style = { x: margin, y: this.y, width: this.width - 2 * margin, size: 14, color: colors.highlight, bold: true };
+      const label = addText(this.layer, round, style);
+      addText(this.layer, score, { ...style, align: "right" });
+      this.y += label.height() + 4;
+      const caption = document.createElement("p");
+      caption.textContent = round + " · " + score;
+      this.access.append(caption);
+    }
     const top = this.y;
     const backing = new Konva.Group();
     this.layer.add(backing);
@@ -229,15 +240,9 @@ export class PoetryView {
   }
 
   private board(info: PoetryRoundInfo) {
-    const { challenge, roundIndex, slots, score, totalRounds } = info;
+    const { challenge, slots } = info;
     this.text(challenge.trailName, 36, colors.body, true);
     this.text("Build a meaningful line by placing one two-syllable phrase in each space.");
-    this.text(
-      "ROUND " + (roundIndex + 1) + "/" + totalRounds + "     ·     SCORE " + score,
-      18,
-      colors.highlight,
-      true,
-    );
     this.text("RHYTHM GUIDE     ·     soft → strong", 15, colors.highlight);
     this.text(challenge.feet.map(() => "da-DUM").join("   ·   "), 20, colors.highlight, true);
     const left = margin + 12,
@@ -335,11 +340,9 @@ export class PoetryView {
   }
 
   private feedback(info: PoetryRoundInfo) {
-    const { result, challenge, slots, roundIndex, totalRounds, score } = info;
+    const { result, challenge, slots, roundIndex, totalRounds } = info;
     const correct = result === "success";
     this.y += 10;
-    this.text("ROUND " + (roundIndex + 1) + "/" + totalRounds + " · SCORE " + score, 16, colors.highlight);
-    this.y += 8;
     this.text(correct ? "✓" : "?", 40, colors.highlight);
     this.y += 8;
     this.text(correct ? "A line well measured!" : "Nearly there, poet.", 34, colors.body, true);
