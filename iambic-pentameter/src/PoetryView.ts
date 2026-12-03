@@ -187,6 +187,7 @@ export class PoetryView {
     this.text("THE POET’S TRAIL", 23, paper, true);
     if (info.screen !== "intro")
       this.action("‹ Return to Introduction", () => this.returnToIntro());
+    if (info.screen === "feedback") this.y += 12;
     const top = this.y;
     const card = this.box(margin, top, this.width - margin * 2, 1, paper, gold);
     this.y += 22;
@@ -383,13 +384,18 @@ export class PoetryView {
   private feedback(info: PoetryRoundInfo) {
     const { result, challenge, slots, roundIndex, totalRounds, score } = info;
     const correct = result === "success";
+    this.y += 10;
     this.text("ROUND " + (roundIndex + 1) + "/" + totalRounds + " · SCORE " + score, 16, forest);
+    this.y += 8;
     this.text(correct ? "✓" : "?", 40, forest);
+    this.y += 8;
     this.text(correct ? "A line well measured!" : "Nearly there, poet.", 34, ink, true);
+    this.y += 16;
     if (correct) {
       this.text(
         "Your line matches one of the reviewed meaningful arrangements of these five iambic phrases.",
       );
+      this.y += 16;
       const feet = slots.map((id) => challenge.feet[challenge.correctAnswer.indexOf(id!)]);
       const footWidth = (this.width - 2 * margin - 24) / feet.length;
       feet.forEach((foot, index) => {
@@ -410,7 +416,7 @@ export class PoetryView {
       const line = document.createElement("p");
       line.textContent = feet.map((f) => f.unstressed + " " + f.stressed).join(" · ");
       this.access.append(line);
-      this.y += 56;
+      this.y += 68;
       this.text("Why it works", 22, ink, true);
       this.text(
         "Lowercase syllables are unstressed; bold capitals are stressed. Read each foot as da-DUM, five times.",
@@ -419,12 +425,41 @@ export class PoetryView {
       this.text(
         "This order does not match a reviewed arrangement. Keep related phrases together, then try again or continue.",
       );
-      this.text("Hint: " + challenge.hint);
+      this.y += 22;
+      this.hint(challenge.hint);
+      this.y += 20;
       this.action("Try Again", () => this.input({ type: "retry" }));
     }
+    this.y += 12;
     this.action(roundIndex + 1 === totalRounds ? "View Final Results" : "Next Round", () =>
       this.input({ type: "next" }),
     );
+    this.y += 12;
+  }
+
+  private hint(message: string) {
+    const style = {
+      y: this.y,
+      fontFamily: "Georgia, serif",
+      fontSize: 20,
+      lineHeight: 1.18,
+      fill: ink,
+      listening: false,
+    };
+    const label = new Konva.Text({ ...style, text: "Hint: ", fontStyle: "bold" });
+    const body = new Konva.Text({ ...style, text: message });
+    const available = this.width - margin * 4;
+    body.width(Math.min(body.width(), available - label.width()));
+    label.x((this.width - label.width() - body.width()) / 2);
+    body.x(label.x() + label.width());
+    this.layer.add(label, body);
+    this.y += body.height() + 8;
+
+    const caption = document.createElement("p");
+    const prefix = document.createElement("strong");
+    prefix.textContent = "Hint:";
+    caption.append(prefix, " " + message);
+    this.access.append(caption);
   }
 
   private final({ score, totalRounds, strongFinish }: PoetryRoundInfo) {
