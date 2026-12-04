@@ -333,8 +333,14 @@ export class PoetryView {
     if (!unused.length) this.text("All phrases are on the line. Check your work.", 18);
     this.y = bankY + h + 12;
     this.action("Reset Line", () => {
-      if (slots.some(Boolean) && window.confirm("Clear the phrases from this line?"))
-        this.input({ type: "reset-line" });
+      if (!slots.some(Boolean)) return;
+      showReturnConfirmation(this.controls.get("Reset Line")!, {
+        title: "Reset Line?",
+        description: "Return all phrases in this line to the tile bank?",
+        confirmLabel: "Reset Line",
+        variant: "reset",
+        onConfirm: () => this.input({ type: "reset-line" }),
+      });
     });
     this.action("Check Answer", () => this.input({ type: "check" }), !info.canCheck);
   }

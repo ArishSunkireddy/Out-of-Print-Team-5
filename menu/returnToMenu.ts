@@ -16,7 +16,7 @@ export function returnToMenu(opener: HTMLButtonElement): void {
 
 export function showReturnConfirmation(
   opener: HTMLButtonElement,
-  options: { title: string; description: string; confirmLabel: string; onConfirm: () => void },
+  options: { title: string; description: string; confirmLabel: string; variant?: "reset"; onConfirm: () => void },
 ): void {
   if (isMenuConfirmationOpen()) return;
 
@@ -42,6 +42,11 @@ export function showReturnConfirmation(
   dialog.querySelector("h2")!.textContent = options.title;
   dialog.querySelector("p")!.textContent = options.description;
   leave.textContent = options.confirmLabel;
+  if (options.variant === "reset") {
+    stay.before(leave);
+    stay.textContent = "Cancel";
+    stay.classList.add("reset-line-cancel");
+  }
   stay.onclick = dismiss;
   leave.onclick = () => {
     dismiss();
