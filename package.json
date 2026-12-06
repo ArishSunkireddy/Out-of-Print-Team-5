@@ -34,21 +34,21 @@
     "dev:all": "npm run dev:menu & npm run dev:basho-mvc & npm run dev:poe-mvc & npm run dev:shakespeare-mvc & npm run dev:poetry & wait"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
-    "@vitejs/plugin-react": "^6.0.0",
-    "@vitest/coverage-v8": "5.1.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "5.1.2",
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
-    "oxfmt": "^0.79.0",
-    "oxlint": "^1.94.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "react": "^19.0.0",
     "typescript": "~5.9.3",
-    "vite": "^8.0.5",
-    "vitest": "5.1.1"
+    "vite": "^8.4.1",
+    "vitest": "5.1.2"
   },
   "dependencies": {
-    "konva": "^10.9.1"
+    "konva": "^10.12.0"
   }
 }
